@@ -7,6 +7,7 @@ In 2022 I applied Mark Granovetter's **Strength of Weak Ties** (1973) to Korean 
 | | |
 |---|---|
 | Context | KOPIS Big Data Analysis Contest 2022, supported by Korea Arts Management Service & KOPIS. Passed the preliminary round, presented at the finals |
+| Data | Drawn from KOPIS (about 70 million ticketing records in total). This analysis uses the show-level extract for 2019 H2–2022 H1: 20,727 records |
 | Duration | 8 weeks (2022) + a 2026 re-analysis |
 | My role | Data modeling, data visualization |
 | 2022 stack | Excel VBA, PySpark, Apriori (mlxtend), networkx |
