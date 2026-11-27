@@ -1,42 +1,64 @@
-# Co-casting networks in Korean performing arts (2019–2022)
+# The Strength of Weak Ties: co-casting networks in Korean performing arts
 
-*Who repeatedly performs with whom? A 2022 data project, revisited in 2026.*
+*A 2022 KOPIS Big Data Analysis Contest project, re-examined in 2026.*
 
-Using six half-year exports from **KOPIS** (공연예술통합전산망, Korea's national performing-arts ticketing database), I built baskets of billed performers per show and mined which performers appear together. The original 2022 analysis (PySpark + Apriori, ranked by lift) is kept unchanged in [`archive/`](archive/). In 2026 I reran it in plain pandas and found that its main ranking step had been selecting the wrong thing.
+In 2022 I applied Mark Granovetter's **Strength of Weak Ties** (1973) to Korean stage performers: weak ties (acquaintances) bridge otherwise closed groups, so they matter more for how information and opportunity spread. I used KOPIS data (공연예술통합전산망, the national performing-arts box-office system) to build a network of performers who share a stage, and looked at how COVID-19 changed it. I presented the work at the KOPIS Big Data Analysis Contest on Oct 19, 2022.
 
-![Shows per half-year](figures/shows_per_half.png)
+| | |
+|---|---|
+| Context | KOPIS Big Data Analysis Contest 2022, supported by Korea Arts Management Service & KOPIS. Passed the preliminary round, presented at the finals |
+| Duration | 8 weeks (2022) + a 2026 re-analysis |
+| My role | Data modeling, data visualization |
+| 2022 stack | Excel VBA, PySpark, Apriori (mlxtend), networkx |
+| 2026 stack | pandas, mlxtend FP-growth, networkx |
 
-## What the 2026 rerun found
+## The 2022 claims, re-tested in 2026
 
-**1. Ranking by lift picked one-off pairs, not real collaborations.**
-Lift = P(B | A) / P(B). Two performers who each appear in exactly one show, and it is the same show, get the highest lift possible (equal to the number of shows in the year). In 2021, **all of the top 200 rules by lift came from a single shared show**. The 2022 network graphs therefore showed the casts of single small shows.
+The original Colab notebooks are kept unedited in [`archive/`](archive/). In 2026 I reran everything on the same six half-year files (2019 H2 to 2022 H1, 20,727 show records) and tested each claim directly.
+
+### 1. The pandemic shrank the network, and it recovered with the number of shows ✅ confirmed
+
+Performer ties fell **67%** from 2019 H2 to 2020 H1. Each show adds a steady 9–10 ties throughout, so network size tracks the number of shows almost one-to-one.
+
+![Network size vs. shows](figures/network_size_vs_shows.png)
+
+### 2. Weak ties hold the field together ✅ confirmed, with a cleaner test
+
+Tie strength = number of shows two performers shared in a year. With every tie kept, 92–97% of performers sit in one connected network. Keep only pairs who shared 2+ shows and that drops to 4–16%. **98% of the network's bridges are one-show ties.**
+
+![Weak ties connectivity](figures/weak_ties_connectivity.png)
+
+### 3. The 2022 network graphs ⚠️ showed the wrong thing
+
+The 2022 graphs kept the top 200 association rules ranked by **lift**. Two performers who each appear in exactly one show, and it is the same show, get the highest possible lift, equal to the number of shows that year. The lift values printed under the 2022 graphs (3973, 8182, 4156, 4416 …) are exactly those show counts. So in 2021, **all 200 top-lift rules came from a single shared show**, and the graphs showed the casts of individual small productions rather than strong recurring ties.
 
 ![Lift vs. shared shows](figures/lift_vs_support.png)
 
-**2. Repeat collaboration is rare.** About 90–94% of performer pairs share only one show in a year. Requiring at least 5 shared shows leaves 227 pairs in 2021.
+Ranking pairs by shows shared (5+) instead gives the real strong-tie structure: 70 small, tight groups that look like standing ensembles. This is exactly the closed-cluster pattern that Granovetter's theory predicts for strong ties.
 
-**3. Strong ties form small, tight groups.** The 5+-show network splits into 70 separate groups rather than one web around star performers. They look like standing ensembles (chamber groups, companies, repertory casts).
+![2021 strong-tie groups](figures/cocasting_network_2021.png)
 
-![2021 co-casting groups](figures/cocasting_network_2021.png)
+## Why it matters
+
+- **Casting:** shows which performers have worked together and who has never overlapped.
+- **Policy:** a shared performer/production database could help Arts Council Korea and similar agencies with funding decisions.
 
 ## Caveats
 
-- **Names are not IDs.** Common names merge different people. KOPIS performer IDs (available through its API) would fix this.
-- **Cast lists are truncated.** KOPIS lists at most 7 names and then adds "등" (etc.). That affects 49% of rows, so large casts are under-represented.
-- **Classical concerts are 54% of shows.** "Performing arts" in this data is mostly classical music.
-- **Totals reflect reporting.** Year-to-year totals depend on who reports to KOPIS, so they are not a measure of attendance.
+- **Names are not IDs.** The 2022 talk already showed 김준수 (musical) and 김준수 (국악) collapsing into one node. KOPIS performer IDs would fix this.
+- **Cast lists are truncated.** KOPIS lists at most 7 names and then adds "등" (etc.), which affects 49% of rows.
+- **Most shows are classical.** Classical concerts are 54% of shows.
+- **2019 covers only H2,** so the pandemic comparison is done half-year by half-year.
 
 ## Repo layout
 
 ```
-notebooks/01_cocasting_network.ipynb   2026 analysis (run top to bottom)
+notebooks/01_cocasting_network.ipynb   2026 analysis (runs top to bottom)
 src/kopis.py                           loading, cleaning, baskets, pair counts
 figures/                               charts written by the notebook
 archive/                               original 2022 Colab notebooks, unedited
 data/README.md                         how to get the raw data (not included)
 ```
-
-## Run it
 
 ```bash
 pip install -r requirements.txt
@@ -44,21 +66,8 @@ pip install -r requirements.txt
 jupyter lab notebooks/01_cocasting_network.ipynb
 ```
 
-Korean labels use the Noto Sans CJK KR font. Install `fonts-noto-cjk` or change `font.family` in the first cell.
-
-## Changes from the 2022 version
-
-| | 2022 | 2026 |
-|---|---|---|
-| Stack | Colab, PySpark, Apriori | pandas, mlxtend FP-growth, networkx |
-| Bug | `association_rules()` was passed the raw dataframe | given the frequent itemsets |
-| Ranking | top 200 rules by lift | pairs ranked by shows shared, 5+ shows only |
-| Graph | one hairball per year | one panel per group, in a fixed color order |
-
-## Background
-
-The analysis grew out of a KOPIS big-data contest entry (presented after passing the preliminary round).
+Korean labels use the Noto Sans CJK KR font. Install `fonts-noto-cjk`, or change `font.family` in the first cell.
 
 ---
 
-<sub>한국어 요약: KOPIS 공연 데이터(2019 하반기–2022 상반기)로 배우들의 공동 출연 네트워크를 분석한 2022년 프로젝트를 2026년에 다시 분석했습니다. 2022년에는 lift 상위 연관규칙으로 네트워크를 그렸는데, 다시 보니 그 규칙들은 전부 공연 한 편에서만 함께 출연한 조합이었습니다. 그래서 함께 출연한 공연 수 기준으로 다시 분석했고, 반복 협업이 작은 앙상블 단위로 뭉쳐 있다는 결과를 얻었습니다.</sub>
+<sub>한국어 요약: 2022 KOPIS 빅데이터 분석 공모전 본선 발표작(「약한 연결의 힘」)을 2026년에 다시 검증했습니다. 팬데믹으로 네트워크가 크게 줄었다가 공연 수에 비례해 회복되었다는 결론과, 약한 연결이 공연계 네트워크를 이어준다는 결론은 더 엄밀한 방식으로 다시 확인했습니다. 반면 2022년 네트워크 그래프는 lift 순위 때문에 공연 한 편에서만 함께한 출연진을 보여주고 있었다는 점을 발견해 바로잡았습니다.</sub>
