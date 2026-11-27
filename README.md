@@ -2,6 +2,9 @@
 
 *A 2022 KOPIS Big Data Analysis Contest project, re-examined in 2026.*
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paige-han/kopis-cocasting-network/blob/main/notebooks/01_cocasting_network.ipynb)
+
+
 In 2022 I applied Mark Granovetter's **Strength of Weak Ties** (1973) to Korean stage performers: weak ties (acquaintances) bridge otherwise closed groups, so they matter more for how information and opportunity spread. I used KOPIS data (공연예술통합전산망, the national performing-arts box-office system) to build a network of performers who share a stage, and looked at how COVID-19 changed it. I presented the work at the KOPIS Big Data Analysis Contest on Oct 19, 2022.
 
 | | |
@@ -67,7 +70,9 @@ pip install -r requirements.txt
 jupyter lab notebooks/01_cocasting_network.ipynb
 ```
 
-Korean labels use the Noto Sans CJK KR font. Install `fonts-noto-cjk`, or change `font.family` in the first cell.
+**On Colab:** click the badge at the top, then run all cells. The first cell clones the repo, installs a Korean font, and loads the CSVs from `MyDrive/ticket_data` in Google Drive. If they are not there, it asks you to upload them.
+
+Locally, Korean labels need a CJK font such as `fonts-noto-cjk`. The notebook picks the first one it finds.
 
 ---
 
